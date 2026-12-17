@@ -78,3 +78,10 @@ Funciona: motor según velocidad, choque, lluvia, melodías de nivel, derrota, f
 Pruebas: 41/41 en Node; en Chromium el audio se inicia sin errores. No se escuchó ni se probó en celulares.
 
 Ajuste: en el auto va solo el conductor (vehiculo.js).
+
+## Etapa 8, ajuste: música y opciones de sonido
+Nuevos: js/datos/musica.js.
+Modificados: audio, config (AR.ajustes), input (posición del toque), motor, menus, index.html, tests.
+Funciona: efectos 40% más bajos, música propia en cada nivel y en los menús, menú principal con JUGAR y OPCIONES, opciones con música SI/NO y efectos SI/NO (teclado y táctil), elección guardada en el navegador.
+Cambio de comportamiento: el título ya no arranca con cualquier toque; hay que elegir JUGAR.
+Pruebas: 53/53 en Node; Chromium: música audible en menú y 6 niveles, silencio al desactivarla, menús táctiles en celular simulado. No se escuchó en dispositivos reales.
