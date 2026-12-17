@@ -1,0 +1,62 @@
+(function () {
+  const R = [], P = AR.config.PASO;
+  const ok = (nombre, c) => R.push((c ? 'OK    ' : 'FALLA ') + nombre);
+  const i = AR.input, e = AR.estado;
+  AR.progreso.cargar(0);
+  const tocar = a => { i.presionar(a, 't'); AR.motor.actualizar(P); i.soltar(a, 't'); };
+
+  ok('inicia en el título', e.pantalla === 'titulo');
+  tocar('confirmar'); ok('muestra la historia', e.pantalla === 'historia');
+  tocar('confirmar'); ok('confirmar empieza el juego', e.pantalla === 'jugando');
+  tocar('pausa'); ok('pausa', e.pantalla === 'pausa');
+  const t = e.tiempoJuego; AR.motor.actualizar(P); ok('en pausa no corre el tiempo', e.tiempoJuego === t);
+  tocar('pausa'); ok('reanuda', e.pantalla === 'jugando');
+  ok('transición inválida rechazada', AR.motor.cambiar('titulo') === false);
+  i.presionar('acelerar', 'tecla'); i.presionar('acelerar', 'dedo'); i.soltar('acelerar', 'tecla');
+  ok('botón mantenido sigue activo', i.activa('acelerar'));
+  i.soltar('acelerar', 'dedo'); ok('al soltar se desactiva', !i.activa('acelerar'));
+  i.presionar('izquierda', 'a'); i.presionar('acelerar', 'b');
+  ok('dos acciones a la vez', i.activa('izquierda') && i.activa('acelerar'));
+  i.soltarTodo(); ok('soltar todo', !i.activa('izquierda'));
+  const a = e.tiempo; AR.motor.avanzar(10); ok('limita saltos de tiempo', e.tiempo - a <= AR.config.MAX_DELTA + 1e-9);
+  [[1920, 1080, 1], [844, 390, 3], [390, 844, 3], [360, 800, 2.625]].forEach(([w, h, d]) => {
+    const s = AR.renderer.calcularEscala(w, h, d);
+    ok('escala ' + w + 'x' + h, s.ancho <= w && s.alto <= h && Math.abs(s.ancho / s.alto - 320 / 224) < 1e-9);
+  });
+  AR.progreso.cargar(0); AR.vehiculo.reiniciar();
+  i.presionar('acelerar', 't'); for (let k = 0; k < 120; k++) AR.fisica.actualizar(e, P);
+  ok('acelera y avanza', AR.vehiculo.velocidad > 0 && AR.vehiculo.z > 0);
+  const vel = AR.vehiculo.velocidad; i.presionar('frenar', 't'); AR.fisica.actualizar(e, P);
+  ok('frena', AR.vehiculo.velocidad < vel); i.soltarTodo(); AR.vehiculo.reiniciar();
+  AR.trafico.cargar(); const z0 = AR.trafico.autos[0].z; AR.trafico.actualizar(1);
+  ok('el tráfico avanza', AR.trafico.autos[0].z > z0);
+  const v = AR.vehiculo, chocar = x => {
+    v.reiniciar(); v.velocidad = 8000; v.x = x;
+    AR.trafico.autos = [{ x: 0, z: 800, velocidad: 3000 }]; AR.colisiones.actualizar(P);
+  };
+  chocar(0); ok('choca al alcanzar un auto', v.velocidad === 1500);
+  chocar(0.65); ok('en otro carril no choca', v.velocidad === 8000);
+  v.reiniciar(); v.velocidad = 3000; v.x = 1.8; AR.trafico.autos = []; v.z = AR.carretera.largoTotal() - 900;
+  AR.colisiones.actualizar(P); ok('choca contra un objeto al costado', v.velocidad === 0 && v.x === 1.1);
+  v.reiniciar(); AR.trafico.cargar();
+  v.velocidad = 5000; e.tiempoJuego = 9; tocar('pausa'); tocar('derecha'); tocar('confirmar');
+  ok('reiniciar desde la pausa', e.pantalla === 'jugando' && v.velocidad < 100 && e.tiempoJuego < 1);
+  tocar('pausa'); tocar('izquierda'); tocar('confirmar'); ok('volver al menú', e.pantalla === 'titulo');
+  tocar('confirmar'); tocar('confirmar');
+  [0, 1, 2, 3, 4, 5].forEach(k => {
+    ok('nivel ' + (k + 1) + ' cargado', AR.progreso.indice === k && e.pantalla === 'jugando');
+    AR.trafico.autos = []; v.z = AR.progreso.meta - 10; v.velocidad = 8000; v.x = 0; AR.motor.actualizar(P);
+    ok('nivel ' + (k + 1) + ' llega a la meta', e.pantalla === (k < 5 ? 'completado' : 'final'));
+    tocar('confirmar');
+  });
+  ok('tras el cartel empieza la cita', e.pantalla === 'cita');
+  for (let k = 0; k < 230; k++) AR.motor.actualizar(P);
+  ok('el clip sigue antes de los 4 s', e.pantalla === 'cita');
+  for (let k = 0; k < 15; k++) AR.motor.actualizar(P);
+  ok('tras 4 s vuelve al título', e.pantalla === 'titulo');
+  tocar('confirmar'); tocar('confirmar');
+  AR.trafico.autos = []; e.tiempoJuego = AR.progreso.limite - P / 2; AR.motor.actualizar(P);
+  ok('sin tiempo se pierde', e.pantalla === 'perdido');
+  tocar('confirmar'); ok('reintenta con el tiempo completo', e.pantalla === 'jugando' && e.tiempoJuego < 1);
+  AR.resultados = R;
+})();
