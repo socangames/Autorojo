@@ -1,7 +1,7 @@
 // Cada acción recuerda quién la mantiene (tecla o, más adelante, botón táctil).
 AR.input = (function () {
   const fuentes = {};
-  let nuevas = new Set();
+  let nuevas = new Set(), toque = null;
   const activa = a => !!fuentes[a] && fuentes[a].size > 0;
   function presionar(accion, fuente) {
     if (!activa(accion)) nuevas.add(accion);
@@ -21,13 +21,18 @@ AR.input = (function () {
       if (a) soltar(a, e.code);
     });
     ventana.addEventListener('blur', soltarTodo);
-    canvas.addEventListener('pointerdown', e => presionar('confirmar', 'p' + e.pointerId));
+    canvas.addEventListener('pointerdown', e => {
+      const r = canvas.getBoundingClientRect();
+      toque = { x: (e.clientX - r.left) / r.width * AR.config.ANCHO, y: (e.clientY - r.top) / r.height * AR.config.ALTO };
+      presionar('confirmar', 'p' + e.pointerId);
+    });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(t =>
       canvas.addEventListener(t, e => soltar('confirmar', 'p' + e.pointerId)));
   }
   return {
     iniciar, presionar, soltar, soltarTodo, activa,
     recienPresionada: a => nuevas.has(a),
-    finPaso() { nuevas = new Set(); }
+    toque: () => toque,
+    finPaso() { nuevas = new Set(); toque = null; }
   };
 })();

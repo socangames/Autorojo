@@ -39,9 +39,9 @@
   v.reiniciar(); v.velocidad = 3000; v.x = 1.8; AR.trafico.autos = []; v.z = AR.carretera.largoTotal() - 900;
   AR.colisiones.actualizar(P); ok('choca contra un objeto al costado', v.velocidad === 0 && v.x === 1.1);
   v.reiniciar(); AR.trafico.cargar();
-  v.velocidad = 5000; e.tiempoJuego = 9; tocar('pausa'); tocar('derecha'); tocar('confirmar');
+  v.velocidad = 5000; e.tiempoJuego = 9; tocar('pausa'); tocar('frenar'); tocar('confirmar');
   ok('reiniciar desde la pausa', e.pantalla === 'jugando' && v.velocidad < 100 && e.tiempoJuego < 1);
-  tocar('pausa'); tocar('izquierda'); tocar('confirmar'); ok('volver al menú', e.pantalla === 'titulo');
+  tocar('pausa'); tocar('acelerar'); tocar('confirmar'); ok('volver al menú', e.pantalla === 'titulo');
   tocar('confirmar'); tocar('confirmar');
   [0, 1, 2, 3, 4, 5].forEach(k => {
     ok('nivel ' + (k + 1) + ' cargado', AR.progreso.indice === k && e.pantalla === 'jugando');
@@ -58,5 +58,24 @@
   AR.trafico.autos = []; e.tiempoJuego = AR.progreso.limite - P / 2; AR.motor.actualizar(P);
   ok('sin tiempo se pierde', e.pantalla === 'perdido');
   tocar('confirmar'); ok('reintenta con el tiempo completo', e.pantalla === 'jugando' && e.tiempoJuego < 1);
+  AR.motor.cambiar('pausa'); AR.motor.cambiar('titulo');
+  ok('título: JUGAR es la primera opción', e.pantalla === 'titulo' && e.opcion === 0);
+  tocar('frenar'); ok('abajo elige OPCIONES', e.opcion === 1);
+  tocar('acelerar'); ok('arriba vuelve a JUGAR', e.opcion === 0);
+  tocar('frenar'); tocar('confirmar'); ok('abre las opciones', e.pantalla === 'opciones' && e.opcion === 0);
+  tocar('derecha'); ok('música: NO', AR.ajustes.musica === false);
+  tocar('izquierda'); ok('música: SI', AR.ajustes.musica === true);
+  tocar('frenar'); tocar('derecha'); ok('efectos: NO', AR.ajustes.efectos === false);
+  tocar('confirmar'); ok('confirmar alterna', AR.ajustes.efectos === true);
+  tocar('frenar'); tocar('confirmar'); ok('VOLVER regresa al título', e.pantalla === 'titulo');
+  tocar('frenar'); tocar('confirmar'); tocar('pausa'); ok('pausa también vuelve', e.pantalla === 'titulo');
+  ok('hay una pista por nivel y una de menú', [0, 1, 2, 3, 4, 5, 'menu'].every(k => {
+    const p = AR.musica.pistas[k];
+    return p && p.lead.length === 4 && p.lead.every(l => l.length === 16) && p.bajo.length === 16 && p.bombo.length === 16 && p.hat.length === 16;
+  }));
+  ok('las notas están dentro de la escala', Object.values(AR.musica.pistas).every(p => p.lead.join('').split('').every(c => c === '.' || parseInt(c, 36) < 14)));
+  AR.motor.cambiar('pausa'); tocar('izquierda'); tocar('derecha');
+  ok('en la pausa izquierda y derecha no mueven', e.opcion === 0);
+  tocar('frenar'); ok('en la pausa abajo mueve', e.opcion === 1);
   AR.resultados = R;
 })();

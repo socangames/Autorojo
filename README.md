@@ -18,7 +18,7 @@ Hecho con HTML5, CSS3 y JavaScript puro sobre Canvas. Sin frameworks ni dependen
 | Frenar | Flecha abajo | Botón Frenar |
 | Confirmar | Enter | Tocar la pantalla |
 | Pausa | P o Escape | Botón Pausa |
-| Moverse por los menús | Flechas arriba y abajo | Botones Acelerar y Frenar, o tocar la opción |
+| Moverse por los menús | Flechas arriba y abajo | Botones Acelerar y Frenar (en el título y en Opciones también se puede tocar la opción) |
 | Silenciar todo | M | Volumen del dispositivo |
 | Ver FPS | F | — |
 
@@ -26,11 +26,11 @@ Los botones táctiles responden mientras se mantienen presionados. Funciona en h
 
 ## Sonido y opciones
 
-En el menú principal, **Opciones** permite activar o desactivar por separado la **música** y los **efectos** (casillas SI / NO). La elección se guarda en el navegador.
+En el menú principal, **Opciones** permite activar o desactivar por separado la **música** y los **efectos** (casillas SI / NO); ahí se usan todas las flechas: arriba y abajo cambian de fila, izquierda elige SI y derecha elige NO. La elección se guarda en el navegador.
 
 - Cada nivel tiene su propia música; el menú también tiene la suya.
 - Se genera con Web Audio, sin archivos de audio.
-- Los volúmenes se ajustan en `js/audio/audio.js` (`VOL_EFECTOS` y `VOL_MUSICA`) y las canciones están en `js/datos/musica.js`.
+- Los volúmenes se ajustan en `js/audio/audio.js` (`VOL_EFECTOS` y `VOL_MUSICA`; los efectos van mucho más bajos que la música) y las canciones están en `js/datos/musica.js`.
 
 ## Niveles
 

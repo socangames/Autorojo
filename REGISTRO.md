@@ -85,3 +85,9 @@ Modificados: audio, config (AR.ajustes), input (posición del toque), motor, men
 Funciona: efectos 40% más bajos, música propia en cada nivel y en los menús, menú principal con JUGAR y OPCIONES, opciones con música SI/NO y efectos SI/NO (teclado y táctil), elección guardada en el navegador.
 Cambio de comportamiento: el título ya no arranca con cualquier toque; hay que elegir JUGAR.
 Pruebas: 53/53 en Node; Chromium: música audible en menú y 6 niveles, silencio al desactivarla, menús táctiles en celular simulado. No se escuchó en dispositivos reales.
+
+## Ajuste: menús y volumen de efectos
+Modificados: motor (menú de pausa), audio, tests, README.
+Menú principal, pausa y demás menús se mueven con arriba y abajo; en Opciones también izquierda (SI) y derecha (NO).
+Efectos: volumen 0.6 a 0.18 (70% menos).
+Pruebas: 55/55 en Node; en Chromium la pausa se mueve solo con arriba y abajo; efectos medidos 4 veces más bajos que la música.

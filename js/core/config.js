@@ -1,3 +1,5 @@
+AR.ajustes = { musica: true, efectos: true };
+
 AR.config = {
   ANCHO: 320,
   ALTO: 224,

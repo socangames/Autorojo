@@ -7,8 +7,10 @@ AR.menus = (function () {
     '6':'34757','7':'71222','8':'75757','9':'75716',':':'02020','.':'00002',' ':'00000'
   };
   function texto(ctx, t, y, escala, color) {
+    textoEn(ctx, t, Math.round((AR.config.ANCHO - (t.length * 4 - 1) * escala) / 2), y, escala, color);
+  }
+  function textoEn(ctx, t, x, y, escala, color) {
     ctx.fillStyle = color;
-    let x = Math.round((AR.config.ANCHO - (t.length * 4 - 1) * escala) / 2);
     for (const letra of t) {
       const g = F[letra] || F[' '];
       for (let f = 0; f < 5; f++)
@@ -17,6 +19,17 @@ AR.menus = (function () {
       x += 4 * escala;
     }
   }
+  // Filas tocables de cada menú: primera fila (y), separación y cantidad.
+  const FILAS = { titulo: [141, 32, 2], opciones: [71, 32, 3] };
+  function fila(pantalla, y) {
+    const [inicio, paso, cuantas] = FILAS[pantalla], n = Math.floor((y - inicio) / paso);
+    return n >= 0 && n < cuantas ? n : -1;
+  }
+  function casilla(ctx, x, y, texto, activa) {
+    ctx.fillStyle = activa ? '#ffd23f' : '#666'; ctx.fillRect(x, y - 4, 52, 23);
+    if (!activa) { ctx.fillStyle = '#24202e'; ctx.fillRect(x + 2, y - 2, 48, 19); }
+    textoEn(ctx, texto, x + (52 - (texto.length * 4 - 1) * 3) / 2, y, 3, activa ? '#1b1464' : '#999');
+  }
   function fondo(ctx) {
     [['#1b1464', 0, 60], ['#5b2a86', 60, 35], ['#c2397a', 95, 25], ['#ff7a45', 120, 20], ['#24202e', 140, 84]]
       .forEach(([c, y, h]) => { ctx.fillStyle = c; ctx.fillRect(0, y, 320, h); });
@@ -24,13 +37,25 @@ AR.menus = (function () {
     for (let y = 148; y < 224; y += 24) ctx.fillRect(158, y, 4, 12);
   }
   function dibujar(ctx, estado) {
-    if (estado.pantalla === 'titulo' || estado.pantalla === 'historia') fondo(ctx);
+    if (['titulo', 'historia', 'opciones'].includes(estado.pantalla)) fondo(ctx);
     const parpadeo = Math.floor(estado.tiempo * 2) % 2 === 0;
     if (estado.pantalla === 'titulo') {
       texto(ctx, 'AUTO ROJO', 40, 7, '#000');
       texto(ctx, 'AUTO ROJO', 37, 7, '#ff2e2e');
       texto(ctx, 'TENES UNA CITA', 96, 2, '#fff');
-      if (parpadeo) texto(ctx, 'ENTER O TOCA', 170, 3, '#fff');
+      ctx.fillStyle = '#24202e'; ctx.fillRect(70, 138, 180, 74);
+      ['JUGAR', 'OPCIONES'].forEach((o, n) => texto(ctx, o, 150 + n * 32, 3, n === estado.opcion ? '#ffd23f' : '#aaa'));
+    } else if (estado.pantalla === 'opciones') {
+      texto(ctx, 'OPCIONES', 20, 5, '#000'); texto(ctx, 'OPCIONES', 18, 5, '#fff');
+      [['MUSICA', AR.ajustes.musica], ['EFECTOS', AR.ajustes.efectos]].forEach(([nombre, si], n) => {
+        const y = 80 + n * 32, elegida = n === estado.opcion;
+        if (elegida) { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, y - 8, 320, 31); }
+        textoEn(ctx, nombre + ':', 14, y, 3, elegida ? '#ffd23f' : '#fff');
+        casilla(ctx, 176, y, 'SI', si); casilla(ctx, 236, y, 'NO', !si);
+      });
+      ctx.fillStyle = '#24202e'; ctx.fillRect(0, 140, 320, 84);
+      texto(ctx, 'VOLVER', 144, 3, estado.opcion === 2 ? '#ffd23f' : '#aaa');
+      texto(ctx, 'FLECHAS Y ENTER O TOCA', 196, 2, '#fff');
     } else if (estado.pantalla === 'historia') {
       ['HOY TENES UNA CITA', 'SUBITE AL AUTO ROJO', 'CRUZA BUENOS AIRES', 'Y NO LLEGUES TARDE']
         .forEach((l, n) => texto(ctx, l, 35 + n * 22, 2, '#fff'));
@@ -64,5 +89,5 @@ AR.menus = (function () {
     }
     if (estado.depurar) texto(ctx, 'FPS ' + estado.fps, 4, 1, '#0f0');
   }
-  return { dibujar, texto };
+  return { dibujar, texto, fila };
 })();
